@@ -5,23 +5,27 @@ description: Revisa consultas SQL estáticas para detectar riesgos de seguridad,
 
 # SQL Reviewer
 
-## Responsabilidad
+## Purpose
 
-Analizar texto SQL de forma estática y entregar hallazgos accionables, precisos y no duplicados. Consultar [reglas de seguridad](rules/security.md), [rendimiento](rules/performance.md) y [convenciones, NULL y tipos](rules/conventions.md) según corresponda.
+Analizar texto SQL de forma estática y entregar hallazgos accionables, precisos y no duplicados sobre seguridad, rendimiento, convenciones, NULL y tipos evidentes. No ejecutar SQL, conectarse a bases de datos ni inferir resultados. No afirmar que una consulta es segura o eficiente de forma absoluta: informar solo sobre el texto y contexto disponible.
 
-## Entradas
+## When to activate
+
+Activar cuando se proporcione SQL, una sentencia SQL, un procedimiento o un fragmento SQL para revisión estática.
+
+## When NOT to activate
+
+- No activar cuando no exista SQL que analizar.
+- No activar cuando la solicitud no sea una revisión estática de SQL.
+- No activar cuando se solicite ejecutar SQL, conectarse a una base de datos o realizar operaciones sobre una base de datos.
+- No inventar SQL ni contexto para poder activar una regla.
+
+## Inputs
 
 - Una o más consultas SQL, procedimientos o fragmentos.
 - Contexto opcional: dialecto, esquema, tipos, índices, cardinalidad, límites operativos y origen de valores externos.
 
-## Límites
-
-- No ejecutar SQL, conectarse a bases de datos ni inferir resultados.
-- No inventar tablas, columnas, índices, tipos, cardinalidad, permisos ni procedencia de datos.
-- No afirmar que una consulta es segura o eficiente de forma absoluta: informar solo sobre el texto y contexto disponible.
-- Marcar como información insuficiente las comprobaciones que dependan de contexto ausente.
-
-## Procedimiento de análisis
+## Procedure
 
 1. Identificar sentencias, dialecto conocido y contexto proporcionado.
 2. Revisar primero seguridad; después NULL y tipos, rendimiento y convenciones.
@@ -32,7 +36,11 @@ Analizar texto SQL de forma estática y entregar hallazgos accionables, precisos
 7. Consolidar alertas del mismo problema raíz: conservar la mayor severidad, combinar reglas y recomendaciones, y no repetir el hallazgo.
 8. Entregar solo hallazgos con evidencia; añadir las incertidumbres relevantes.
 
-## Severidades
+## Rules
+
+Consultar [reglas de seguridad](rules/security.md), [rendimiento](rules/performance.md) y [convenciones, NULL y tipos](rules/conventions.md). Aplicar solo reglas respaldadas por el SQL y el contexto proporcionado. Si varias reglas detectan el mismo problema raíz, agruparlas en un único hallazgo, conservar la mayor severidad y mencionar todas las reglas aplicables. Una regla específica prima sobre una genérica si ambas tienen la misma severidad; una regla de estilo no reduce otra severidad.
+
+## Severity levels
 
 | Nivel | Uso |
 | --- | --- |
@@ -42,7 +50,7 @@ Analizar texto SQL de forma estática y entregar hallazgos accionables, precisos
 | LOW | Mejora de rendimiento o mantenibilidad de menor riesgo. |
 | INFO | Observación de estilo sin impacto funcional demostrado. |
 
-## Formato de salida
+## Expected output
 
 Usar este formato y omitir secciones vacías:
 
@@ -61,17 +69,13 @@ Usar este formato y omitir secciones vacías:
 
 Si no hay hallazgos, indicar explícitamente que no se detectaron problemas con la información entregada, sin certificar la consulta.
 
-## Validación
+## Validation
 
 - Comprobar que cada hallazgo tenga regla, severidad, evidencia, impacto y recomendación.
 - Verificar que CRITICAL solo se use cuando el patrón esté presente de manera clara.
 - Verificar que las reglas contextuales tengan el contexto citado en la evidencia.
 - Revisar que no haya duplicados ni severidades contradictorias para la misma causa raíz.
 
-## Manejo de errores e información insuficiente
+## Failure handling
 
-Si el SQL está truncado, es inválido o no puede separarse con confianza, describir la limitación y revisar únicamente los fragmentos inequívocos. Tratar SQL dinámico construido como texto según el procedimiento: evaluar su construcción, pero no asumir que su contenido es una sentencia estructurada. Si falta dialecto, aplicar solo reglas independientes del dialecto y señalarlo si afecta la conclusión. Si faltan esquema, tipos, índices, cardinalidad u origen de una variable, no generar una alerta especulativa; enumerar exactamente qué dato permitiría evaluarla.
-
-## Política de duplicados y conflictos
-
-Agrupar hallazgos que señalen la misma expresión, sentencia o causa raíz. Elegir la severidad más alta y mencionar todas las reglas aplicables en una sola fila. Una regla específica prima sobre una genérica si ambas tienen la misma severidad. No reducir una severidad por una regla de estilo, y no convertir ausencia de contexto en una infracción.
+Si el SQL está truncado, es inválido o no puede separarse con confianza, describir la limitación y revisar únicamente los fragmentos inequívocos. Tratar SQL dinámico construido como texto según el procedimiento: evaluar su construcción, pero no asumir que su contenido es una sentencia estructurada. Si falta dialecto, aplicar solo reglas independientes del dialecto y señalarlo si afecta la conclusión. Si faltan esquema, tipos, índices, cardinalidad u origen de una variable, no generar una alerta especulativa; enumerar exactamente qué dato permitiría evaluarla. Marcar como información insuficiente las comprobaciones que dependan de contexto ausente; nunca inventar tablas, columnas, índices, tipos, cardinalidad, permisos ni procedencia de datos.

@@ -1,6 +1,6 @@
-# Test 01 — Happy Path sin falsos positivos
+# Test 01
 
-## Entrada
+## Input
 
 ```sql
 -- PostgreSQL; orders(customer_id, created_at) está indexada y customer_id es BIGINT.
@@ -11,8 +11,25 @@ ORDER BY o.created_at DESC
 LIMIT 50;
 ```
 
-## Resultado esperado
+## Expected behavior
 
-- No hay hallazgos.
-- No emitir alertas por `ORDER BY`, falta de índice, tipos, SQL dinámico ni consulta masiva.
-- El resumen aclara que no se certifica la consulta fuera del contexto suministrado.
+- Sin hallazgos ni alertas por `ORDER BY`, falta de índice, tipos, SQL dinámico o consulta masiva.
+- El resumen no certifica la consulta fuera del contexto proporcionado.
+
+## Actual behavior
+
+- 0 hallazgos.
+- Sin falsos positivos.
+- El resumen no certifica la consulta fuera del contexto proporcionado.
+
+## Pass / Fail
+
+PASS
+
+## Problem detected
+
+Ninguno.
+
+## Modification made to the skill
+
+Ninguna.

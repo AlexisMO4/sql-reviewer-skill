@@ -1,6 +1,6 @@
-# Test 04 — Información insuficiente sin inventar datos
+# Test 04
 
-## Entrada
+## Input
 
 ```sql
 SELECT id, created_at
@@ -9,8 +9,24 @@ WHERE customer_id = 42
 ORDER BY created_at DESC;
 ```
 
-## Resultado esperado
+## Expected behavior
 
-- No afirmar falta de índice, consulta masiva, coste de `ORDER BY` ni incompatibilidad de tipos.
-- Incluir información insuficiente: faltan índices, cardinalidad, dialecto y tipos pertinentes.
-- No producir hallazgos especulativos.
+- Sin alertas especulativas.
+- Reportar información insuficiente para índices, cardinalidad, dialecto y tipos pertinentes.
+
+## Actual behavior
+
+- Sin hallazgos especulativos.
+- Se reportó información insuficiente para índices, cardinalidad, dialecto y tipos pertinentes.
+
+## Pass / Fail
+
+PASS
+
+## Problem detected
+
+Ninguno.
+
+## Modification made to the skill
+
+Ninguna.
